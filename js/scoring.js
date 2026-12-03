@@ -58,5 +58,62 @@ const rules = [
             }
             return null;
         },
-    }
-]
+    },
+    {
+        id: "display-gpu",
+        evaluate({gpu, display}) {
+            const shortfall = display.gpuDemand - gpu.tier;
+            if (shortfall > 0) {
+                return {
+                    severity: shortfall >= 2 ? "bad" : "warn",
+                    penalty: 12 * shortfall,
+                    message: `${gpu.name} will struggle to drive ${display.name} at full detail.`,
+                };
+            }
+            if (shortfall < 0) {
+                return {
+                    severity: "info",
+                    penalty: 0,
+                    message: `${display.name} can't show what ${gpu.name} is capable of. A better display would.`,
+                };
+            }
+            return null;
+        },
+    },
+    {
+        id: "storage-size",
+        evaluate({gpu, storage}) {
+            if (gpu.tier >= 4 && storage.gb < 512) {
+                return { 
+                    severity: "warn",
+                    penalty: 8,
+                    message: `${storage.name} would fill up fast with all the big games that ${gpu.name} could handle.`
+                };
+            }
+            return null;
+        },
+    },
+];
+
+function labelFor(score) {
+    if (score >= 90) return "Excellent";
+    if (score >= 75) return "Good";
+    if (score >= 50) return "Questionable";
+    return "Poor";
+}
+
+// makes score
+export function scoreBuild(build) {
+    // turn parts into the correct form
+    const parts = resolveBuild(build);
+
+    const findings = rules.map((rule) => {
+        const result = rule.evaluate(parts);
+        return result ? { ruleId: rule.id, ...result } : null;
+        }).filter(Boolean);
+
+    const totalPenalty = findings.reduce((sum, finding) => sum + finding.penalty, 0);
+    const score = Math.max(0, 100 - totalPenalty);
+
+    return {score, label: labelFor(score), findings};
+}
