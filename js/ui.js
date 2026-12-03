@@ -4,6 +4,11 @@ import { PARTS } from "./data.js";
 import { state, setPart } from "./state.js";
 // price calculator
 import { calculatePrice } from "./pricing.js";
+// scoring
+import { scoreBuild } from "./scoring.js";
+
+const scoreEl = document.getElementById("score");
+const findingsEl = document.getElementById("findings");
 
 const LABELS = {
     cpu: "CPU",
@@ -35,7 +40,17 @@ function renderSlots() {
 
 // runs every time there's a change
 function rendersummary () {
-    priceEl.textContent = `$${calculatePrice(state.build)}`;
+    const {score, label, findings} = scoreBuild(state.build);
+
+    // display the price
+    priceEl.textContent = `Price: $${calculatePrice(state.build)}`;
+    // display compatibility score
+    scoreEl.textContent = `Compatibility: ${score}/100 (${label})`;
+    // display all the findings
+    findingsEl.innerHTML = findings.map((finding) => 
+        `<li class = "finding finding-${finding.severity}">${finding.message}</li>`)
+        .join("");
+
 }
 
 function renderAll() {
