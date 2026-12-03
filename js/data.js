@@ -40,7 +40,7 @@ export const PARTS = {
     display: [
         {id: "disp-fhd60", name: '15.6" 1080p 60Hz', hz: 60, gpuDemand: 1, watts: 6, price: 70},
         {id: "disp-fhd144", name: '15.6" 1080p 144Hz', hz: 144, gpuDemand: 2, watts: 8, price: 110},
-        {id: "disp:qhd165", name: '16" 1440p 165Hz', hz: 165, gpuDemand: 4, watts: 11, price: 190},
+        {id: "disp-qhd165", name: '16" 1440p 165Hz', hz: 165, gpuDemand: 4, watts: 11, price: 190},
         {id: "disp-4k120", name: '16" 4K 120Hz OLED', hz: 120, gpuDemand: 5, watts: 15, price: 320},
     ],
 
