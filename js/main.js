@@ -1,5 +1,8 @@
-import {PARTS, getPart} from "./data.js";
+import { initUI } from "./ui.js";
+import {calculatePrice} from "./pricing.js";
+import { defaultBuild } from "./state.js";
 
-// test lines
-console.log(Object.keys(PARTS));
-console.log(getPart("gpu", "gpu-4060"));
+// only prints if condition is false
+console.assert(calculatePrice(defaultBuild()) === 270, "default build should cost 270");
+
+initUI();
