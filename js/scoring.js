@@ -93,6 +93,29 @@ const rules = [
             return null;
         },
     },
+    {
+        id: "power-draw",
+        evaluate( {cpu, gpu, display}) {
+            const watts = cpu.tdp + gpu.tdp + display.watts + SYSTEM_BASE_WATTS;
+            const base = `Estimated peak draw: about ${watts} W`;
+
+            if (watts > 280) {
+                return {
+                    severity: "bad",
+                    penalty: 0,
+                    message: `${base}. Expect very loud fans and a very short battery life.`
+                };
+            }
+            if (watts > 240) {
+                return {
+                    severity: "warn",
+                    penalty: 0,
+                    message: `${base}. This needs a big charger.`,
+                };
+            }
+            return { severity: "info", penalty: 0, message: `${base}.`};
+        },
+    },
 ];
 
 function labelFor(score) {
