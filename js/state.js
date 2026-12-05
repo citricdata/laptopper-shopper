@@ -24,7 +24,21 @@ export function sanitizeBuild(thing) {
 // can change, but it is the state
 export const state = {
     build: defaultBuild(),
+    pinned: null, //saved copy to compare against
 };
+
+// if two setups have the exact same build
+export function buildsEqual(a, b) {
+    return Object.keys(PARTS).every((type) => a[type] === b[type]);
+}
+
+// copy build
+export function pinBuild() {
+    state.pinned = { ...state.build };
+}
+export function clearPin() {
+    state.pinned = null;
+}
 
 // changes parts
 export function setPart(type, id) {
