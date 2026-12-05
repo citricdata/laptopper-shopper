@@ -23,8 +23,20 @@
         <section class = "panel" id = "summary">
             <h2>Summary</h2>
             <p id = "price">$0</p>
-            <div id = "score"></div>
+
+            <div id = "score" aria-live = "polite">
+                <div class = "gauge" id = "gauge" data-level = "excellent" aria-hidden = "true">
+                    <span id = "gauge-value">100</span>
+                </div>
+                <p id = "score-label">Compatibility 100/100: Excellent</p>
+            </div>
+            
             <ul id = "findings"></ul>
+
+            <div class = "actions">
+                <button type = "button" id = "copy-link">Copy link to this build</button>
+                <button type = "button" id = "reset-build">Reset</button>
+            </div>
         </section>
     </main>
 </body>
