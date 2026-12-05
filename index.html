@@ -17,6 +17,7 @@
     <main class = "dashboard">
         <section class = "panel" id = "builder">
             <h2>Your Laptop</h2>
+            <div id = "presets" role = "group" aria-label = "Preset builds"></div>
             <div id = "slots"></div>
         </section>
 
@@ -37,6 +38,14 @@
                 <button type = "button" id = "copy-link">Copy link to this build</button>
                 <button type = "button" id = "reset-build">Reset</button>
             </div>
+        </section>
+        <section class = "panel" id = "compare">
+            <h2>Compare</h2>
+            <div class = "actions">
+                <button type="button" id = "pin-build">Pin Current Build</button>
+                <button type = "button" id = "clear-pin">Unpin</button>
+            </div>
+            <div id = "compare-output"></div>
         </section>
     </main>
 </body>
