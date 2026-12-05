@@ -1,0 +1,88 @@
+@property --score {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --gauge-color {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: green;
+}
+
+:root {
+    --level-excellent: green;
+    --level-good: yellow;
+    --level-questionable: orange;
+    --level-poor: red;
+    --level-info: cyan;
+    --panel-bg: white;
+    --track: beige;
+}
+
+.gauge {
+    --gauge-color: var(--level-excellent);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: conic-gradient(var(--gauge-color) calc(var(--score) * 3.6deg), var(--track) 0);
+    transition: --score 0.5s ease, --gauge-color 0.5s ease;
+}
+
+/* hole in the middle */
+.gauge::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 50%;
+    background: var(--panel-bg, white);
+}
+
+.gauge span {
+    position: relative;
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+.gauge[data-level="excellent"] {--gauge-color: var(--level-excellent);}
+.gauge[data-level="good"] {--gauge-color: var(--level-good);}
+.gauge[data-level="questionable"] {--gauge-color: var(--level-questionable);}
+.gauge[data-level="poor"] {--gauge-color: var(--level-poor);}
+
+.finding {
+    list-style: none;
+    margin-bottom: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border-left: 4px solid var(--sev, gray);
+}
+.finding-bad {--sev: var(--level-poor);}
+.finding-warn {--sev: var(--level-questionable);}
+.finding-info {--sev: var(--level-info);}
+
+.finding-head{
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bar {
+    height: 6px;
+    margin-top: 0.4rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--track);
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--sev);
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
