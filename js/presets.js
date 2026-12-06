@@ -3,7 +3,7 @@ export const PRESETS = [
         id: "student",
         name: "Student",
         label: "Cheap, light, good for notes & browsing.",
-        build: { cpu: "cpu-15-13420h", gpu: "gpu-igpu", ram: "ram-16", storage: "ssd-512", display: "disp-fhd60"},
+        build: { cpu: "cpu-i5-13420h", gpu: "gpu-igpu", ram: "ram-16", storage: "ssd-512", display: "disp-fhd60"},
     },
     {
         id: "budget-gamer",
