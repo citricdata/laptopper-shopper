@@ -1,7 +1,7 @@
 // parts database
 import { PARTS } from "./data.js";
 // part changer & build holder
-import { state, setPart, replaceBuild, buildsEqual } from "./state.js";
+import { state, setPart, replaceBuild, buildsEqual, pinBuild, clearPin } from "./state.js";
 // price calculator
 import { calculatePrice } from "./pricing.js";
 // scoring
@@ -56,7 +56,7 @@ function renderSlots() {
 // builds preset buttons on startup
 function renderPresets() {
     presetsEl.innerHTML = PRESETS.map((preset) =>`
-        <button type = "button" class = "preset" data-preset-id = "${preset-id}" aria-pressed = "false" title = "${preset.label}">
+        <button type = "button" class = "preset" data-preset-id = "${preset.id}" aria-pressed = "false" title = "${preset.label}">
             ${preset.name}
         </button>
     `).join("");
@@ -250,6 +250,8 @@ export function initUI() {
     replaceBuild(readBuildFromURL() ?? loadBuild());
     //make sure address bar matches the correct build
     syncURL(state.build);
+
+    renderPresets();
     renderAll();
 
     slotsEl.addEventListener("change", handleSlotChange);
