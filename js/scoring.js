@@ -2,7 +2,7 @@
 import { getPart } from "./data.js";
 
 // turn things into full part object
-function resolveBuild(build) {
+export function resolveBuild(build) {
     return Object.fromEntries(
         Object.entries(build).map(([type, id]) => [type, getPart(type, id)])
     );
@@ -13,11 +13,21 @@ const RAM_TARGET_BY_GPU = {1: 8, 2:16, 3: 16, 4: 32, 5: 32}; // TEST VALUES, mus
 // assuming extra watts for everything not modeled
 const SYSTEM_BASE_WATTS = 15;
 
+// add up power draw
+function wattsOf({ cpu, gpu, display }) {
+    return cpu.tdp + gpu.tdp + display.watts + SYSTEM_BASE_WATTS;
+}
+
+export function estimateWatts(build) {
+    return wattsOf(resolveBuild(build));
+}
+
 // either returns null or finding
 // severities, bad, warn, info
 const rules = [
     {
         id: "cpu-gpu-balance",
+        involves: ["cpu, gpu"],
         evaluate({ cpu, gpu }) {
             const gap = gpu.tier - cpu.tier;
             if (gap >= 2) {
@@ -39,6 +49,7 @@ const rules = [
     },
     {
         id: "ram-capacity",
+        involves: ["gpu, ram"],
         evaluate({gpu, ram}) {
             const target = RAM_TARGET_BY_GPU[gpu.tier];
             if (ram.gb < target) {
@@ -61,6 +72,7 @@ const rules = [
     },
     {
         id: "display-gpu",
+        involves: ["gpu", "display"],
         evaluate({gpu, display}) {
             const shortfall = display.gpuDemand - gpu.tier;
             if (shortfall > 0) {
@@ -96,7 +108,7 @@ const rules = [
     {
         id: "power-draw",
         evaluate( {cpu, gpu, display}) {
-            const watts = cpu.tdp + gpu.tdp + display.watts + SYSTEM_BASE_WATTS;
+            const watts = wattsOf({cpu, gpu, display});
             const base = `Estimated peak draw: about ${watts} W`;
 
             if (watts > 280) {
@@ -138,5 +150,5 @@ export function scoreBuild(build) {
     const totalPenalty = findings.reduce((sum, finding) => sum + finding.penalty, 0);
     const score = Math.max(0, 100 - totalPenalty);
 
-    return {score, label: labelFor(score), findings};
+    return result ? {ruleId: rule.id, involves: rule.involves, ...result} : null;
 }
