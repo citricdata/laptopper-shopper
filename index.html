@@ -9,12 +9,16 @@
 </head>
 
 <body>
-    <header class = "app-header">
-        <h1>Laptopper Shopper</h1>
-        <p class = "tagline">You want to buy a laptop. Will the parts work together?</p>
-    </header>
+<div class = "app">
 
-    <main class = "dashboard">
+    <!-- left column controls -->
+
+    <aside class = "sidebar">
+        <header class = "app-header">
+            <h1>Laptopper Shopper</h1>
+            <p class = "tagline">You want to buy a laptop. Will the parts work together?</p>
+        </header>
+            
         <section class = "panel" id = "builder">
             <h2>Your Laptop</h2>
             <div id = "presets" class = "presets" role = "group" aria-label = "Preset builds"></div>
@@ -31,7 +35,7 @@
                 </div>
                 <p id = "score-label">Compatibility 100/100: Excellent</p>
             </div>
-            
+
             <ul id = "findings"></ul>
 
             <div class = "actions">
@@ -39,18 +43,103 @@
                 <button type = "button" id = "reset-build">Reset</button>
             </div>
         </section>
+
         <section class = "panel" id = "compare">
             <h2>Compare</h2>
             <div class = "actions">
-                <button type="button" id = "pin-build">Pin Current Build</button>
-                <button type = "button" id = "clear-pin">Unpin</button>
+                <button type = "button" id = "pin-build">Pin current build</button>
+                <button type = "button" id = "clear-pin" hidden>Clear pin</button>
             </div>
             <div id = "compare-output"></div>
         </section>
+    </aside>
+
+    <!--right side: blueprint/3d visual thing-->
+    <main class = "stage" id = "stage">
+
+        <div class = "stage-toolbar" role = "toolbar" aria-label = "3D view controls">
+            <button type = "button" id = "toggle-explode" aria-pressed = "true">Exploded View</button>
+            <button type = "button" id = "toggle-spin" aria-pressed = "false">Auto-spin</button>
+            <button type = "button" id = "reset-view">Reset View</button>
+            <label class = "lid-control">
+                Lid Angle
+                <input type = "range" id = "lid" min = "-90" max = "45" value = "15">
+            </label>
+        </div>
+
+        <div class = "scene" id = "scene" tabindex = "0" role = "group" aria-label = "3D Laptop. Arrow keys rotate, plus/minus zoom.">
+
+            <div class = "laptop" id = "laptop" data-exploded = "true">
+
+                <!-- layer 1: chassis -->
+                <div class = "layer layer-case">
+                    <span class = "layer-label">LAYER 1: CHASSIS</span>
+                </div>
+
+                <!-- layer 2: configurable parts-->
+                <div class = "layer layer-board">
+                    <span class = "layer-label">LAYER 2: COMPONENTS</span>
+                    <div class = "hinge"></div>
+                    <div class = "battery">BATTERY PACK</div>
+                    <div class = "fan"></div>
+
+                    <button type = "button" class = "part" data-slot = "cpu" data-label = "CPU">
+                        <span class = "part-tag">CPU</span>
+                        <span class = "part-name"></span>
+                    </button>
+
+                    <button type = "button" class = "part" data-slot = "gpu" data-label = "GPU">
+                        <span class = "part-tag">GPU</span>
+                        <span class = "part-name"></span>
+                    </button>
+
+                    <button type = "button" class = "part" data-slot = "ram" data-label = "Memory">
+                        <span class = "stick"></span>
+                        <span class = "stick"></span>
+                    </button>
+
+                    <button type = "button" class = "part" data-slot = "storage" data-label = "Storage">
+                        <span class = "chips"></span>
+                        <span class = "part-name"></span>
+                    </button>
+                </div>
+
+
+                <!-- layer 3: keyboard deck -->
+                <div class = "layer layer-deck">
+                    <span class = "layer-label">LAYER 3: KEYBOARD</span>
+                    <div class = "keys"></div>
+                    <div class = "trackpad"></div>
+                </div>
+
+
+                <!-- lid, hinged at back edge of chasis -->
+                <div class = "screen">
+                    <div class = "screen-face screen-front">
+                        <button type = "button" class = "part part-display" data-slot = "display" data-label = "Display">
+                            <span class = "part-tag">DISPLAY</span>
+                            <span class = "part-name"></span>
+                            <span class = "part-meta"></span>
+                        </button>
+                    </div>
+                    <div class = "screen-face screen-back">TEST</div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <dl class = "title-block" aria-hidden = "true">
+            <dt>Sheet</dt> <dd>Laptop-1</dd>
+            <dt>Est. peak draw</dt> <dd id = "tb-watts">-</dd>
+            <dt>Price</dt> <dd id = "tb-price">-</dd>
+            <dt>Compatibility</dt> <dd id = "tb-score">-</dd>
+        </dl>
+
+        <p class = "stage-hint">Drag to rotate, scroll to zoom, blah blah blah</p>
+
     </main>
+
+</div>
 </body>
-
-
-
-
 </html>
