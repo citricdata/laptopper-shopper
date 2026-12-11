@@ -363,3 +363,123 @@ select {
 .title-block dd:last-child {
     border-bottom: 0;
 }
+
+/* 3d  scene */
+
+.scene {
+    position: absolute;
+    inset: 0;
+    perspective: 1500px;
+    perspective-origin: 50% 40%;
+    cursor: grab;
+    touch-action: none; /* handle it ourselves */
+    user-select: none;
+    -webkit-user-select: none;
+}
+.scene.is-dragging {
+    cursor: grabbing;
+}
+.scene:focus-visible {
+    outline-offset: -4px;
+}
+
+.laptop {
+    --rx: -26deg;
+    --ry: -32deg;
+    --zoom: 0.9;
+    --tilt: 14deg;
+    --explode: 42px;
+    --fan-speed: 2s;
+
+    position: absolute;
+    left: 50%;
+    top: 60%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: scale3d(var(--zoom), var(--zoom), var(--zoom)) rotateX(var(--rx)) rotateY(var(--ry));
+}
+.laptop[data-exploded="false"] {
+    --explode: 14px;
+}
+
+/* flat plates */
+.layer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 560px;
+    height: 380px;
+    margin: -190px 0 0 -200px;
+    transform-style: preserve-3d;
+    background: rgba(108, 200, 255, 0.06);
+    border: 1.5px solid var(--line);
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
+    pointer-events: none;
+}
+.layer-case {
+    transform: rotateX(90deg);
+}
+.layer-board {
+    transform: translate3d(0, calc(var(--expode) * -1), 0) rotateX(90deg);
+}
+.layer-deck {
+    transform: translate3d(0, calc(var(--explode) * -2), 0) rotateX(90deg);
+}
+.laptop[data-exploded="false"] .layer-deck {
+    opacity: 0.2;
+}
+
+.layer-label {
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    font: 10px var(--font-mono);
+    letter-spacing: 0.15em;
+    color: var(--line);
+    opacity: 0.7;
+}
+
+
+/* decoration, not configurable */
+.hinge {
+    position: absolute;
+    left: 60px;
+    right: 60px;
+    top: 8px;
+    height: 12px;
+    border: 1px solid var(--line-dim);
+}
+
+.battery {
+    position: absolute;
+    left: 40px;
+    top: 280px;
+    width: 480px;
+    height: 70px;
+    display: grid;
+    place-items: center;
+    font: 11px var(--font-mono);
+    letter-spacing: 0.3em;
+    color: var(--ink-dim);
+    border: 1.5px solid var(--line-dim);
+    background: repeating-linear-gradient(90deg, var(--line-dim) 0 18px, transparent 18px 20px);
+}
+.fan {
+    position: absolute;
+    left: 400px;
+    top: 40px;
+    width: 120px;
+    height: 120px;
+    border: 1.5px solid var(--line-dim);
+    border-radius: 50%;
+    background: repeating-conic-gradient(var(--line-dim) 0 12deg, transparent 12deg 45deg);
+    transform: translateZ(2px);
+    animation: spin var(--fan-speed) linear infinite;
+}
+/* defining spin keyfame */
+@keyframes spin {
+    to {
+        transform: translateZ(2px) rotate(360deg);
+    }
+}
