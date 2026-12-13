@@ -289,7 +289,7 @@ select {
     opacity: 0.7;
 }
 
-/* stageeeeeeeeeeee */
+/* stageeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee */
 .stage-toolbar {
     position: absolute;
     top: 1rem;
@@ -301,6 +301,7 @@ select {
     align-items: center;
     gap: 0.5rem;
 }
+/* backdrop */
 .stage-toolbar button {
     background: rgba(6, 26, 48, .7);
 }
@@ -410,9 +411,9 @@ select {
     top: 50%;
     width: 560px;
     height: 380px;
-    margin: -190px 0 0 -200px;
+    margin: -190px 0 0 -280px;
     transform-style: preserve-3d;
-    background: rgba(108, 200, 255, 0.06);
+    background: rgba(108, 200, 255, 0.05);
     border: 1.5px solid var(--line);
     transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
     pointer-events: none;
@@ -421,7 +422,7 @@ select {
     transform: rotateX(90deg);
 }
 .layer-board {
-    transform: translate3d(0, calc(var(--expode) * -1), 0) rotateX(90deg);
+    transform: translate3d(0, calc(var(--explode) * -1), 0) rotateX(90deg);
 }
 .layer-deck {
     transform: translate3d(0, calc(var(--explode) * -2), 0) rotateX(90deg);
@@ -571,12 +572,14 @@ select {
     width: calc(70px + var(--tier, 1) * 8px);
     height: calc(70px + var(--tier, 1) * 8px);
 }
+
 .part[data-slot="gpu"] {
     left: 190px;
     top: 40px;
     width: calc(110px + var(--tier, 1) * 16px);
     height: calc(80px + var(--tier, 1) * 10px);
 }
+
 .part[data-slot="ram"] {
     left: 40px;
     top: 190px;
@@ -586,7 +589,117 @@ select {
     grid-template-rows: repeat(2, 1fr);
     place-content: stretch;
 }
+/* the two sticks of ram */
 .stick {
     display: grid;
-    /* not done */
+    place-items: center;
+    font-size: 10px;
+    font-weight: 400;
+    border: 1px dashed var(--line-dim);
+}
+.stick.filled {
+    font-weight: 600;
+    border: 1px solid var(--level-excellent);
+    background: rgba(61, 220, 151, 0.2);
+}
+
+.part[data-slot="storage"] {
+    left: 230px;
+    top: 196px;
+    width: 190px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 8px;
+}
+/* parts of storage */
+.chips {
+    display: flex;
+    gap: 3px;
+}
+/* note: added element must be italic word to work */
+.chips i {
+    width: 12px;
+    height: 18px;
+    border: 1px solid var(--line);
+    background: rgba(108, 200, 255, .3);
+}
+
+/* the lid */
+.screen {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 560px;
+    height: 360px;
+    margin: -360px 0 0 -280px; /* bottom edge on hinge */
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    transform: translate3d(0, calc(var(--explode) * -3), -190px) rotateX(var(--tilt));
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.screen-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden; /* so you can't see the backside of the screen */
+    border: 2px solid var(--line);
+    background: rgba(108, 200, 255, .05);
+}
+.screen-back {
+    transform: rotateY(180deg);
+    display: grid;
+    place-items: center;
+    font: 700 28px var(--font-mono);
+    letter-spacing: 0.4em;
+    color: var(--line-dim);
+    background: rgba(108, 200, 255, .1);
+}
+.part-display {
+    inset: 10px;
+    --lift: 0px;
+    /* pixel grid. denser = high res */
+    background-image:
+        linear-gradient(var(--line-faint) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-faint) 1px, transparent 1px);
+    background-size: var(--px, 16px) var(--px, 16px);
+}
+.part-display:hover, .part-display:focus-visible, .part-display.is-selected {
+    --lift: 0px;
+}
+.part-display .part-tag {
+    font-size: 18px;
+}
+.part-display .part-name {
+    font-size: 15px;
+}
+
+/* small screens stuff */
+@media (max-width = 860px) {
+    html, body {height: auto;}
+    .app {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+    }
+    .stage {
+        order: -1;
+        height: 60vh;
+        min-height: 360px;
+    }
+    .sidebar {
+        overflow: visible;
+        border-right: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layer, .screen, .part {
+        transition: none;
+    }
+    .fan {
+        animation: none;
+    }
 }
