@@ -477,9 +477,116 @@ select {
     transform: translateZ(2px);
     animation: spin var(--fan-speed) linear infinite;
 }
-/* defining spin keyfame */
+/* defining spin keyfame for the fan above */
 @keyframes spin {
     to {
         transform: translateZ(2px) rotate(360deg);
     }
+}
+
+.keys {
+    position: absolute;
+    left: 30px;
+    top: 36px;
+    width: 500px;
+    height: 190px;
+    border: 1px solid var(--line-dim);
+    background: repeating-linear-gradient(90deg, transparent 0 31px, var(--line-dim) 31px 32px),
+        repeating-linear-gradient(0deg, transparent 0 31px, var(--line-dim) 31px 32px);
+}
+
+.trackpad {
+    position:absolute;
+    left: 210px;
+    top: 250px;
+    width: 140px;
+    height: 90px;
+    border: 1px solid var(--line-dim);
+    border-radius: 6px;
+}
+
+/* clickable parts */
+.part {
+    position: absolute;
+    display: grid;
+    place-content: center;
+    padding: 4px;
+    text-align:center;
+    font: 600 11px/1.15 var(--font-mono);
+    color: var(--ink);
+    background-color: rgba(108, 200, 255, .15);
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    pointer-events: auto; /* just to be sure */
+
+    /* for z lift */
+    --lift: 6px;
+    transform: translateZ(var(--lift));
+    transition: width 0.4s, height 0.4s, transform 0.2s, border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.part:hover, .part:focus-visible {
+    --lift: 14px;
+    background-color: rgba(108, 200, 255, .25);
+    border-color: white;
+}
+
+.part.has-warn {
+    border-color: var(--level-questionable);
+    background-color: rgba(255, 179, 71, 0.2); /* more orangish, for warning */
+}
+.part.has-bad {
+    border-color: var(--level-poor);
+    background-color: rgba(255, 107, 107, .2); /* etc */
+}
+/* we don't need ones for info */
+.part.is-selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 209, 102, .35), 0 0 18px rgba(255, 209, 102, .5);
+}
+
+.part-tag {
+    display: block;
+    font-size: 13px;
+    letter-spacing: .1em;
+    color: var(--accent);
+}
+.part-name {
+    display: block;
+    font-weight: 400;
+    opacity: 0.9;
+}
+.part-meta {
+    display:block;
+    margin-top: 4px;
+    font-weight: 400;
+    font-size: 10px;
+    color: var(--ink-dim);
+}
+
+/* each part sized by --tier (js set) */
+/* css animaes change */
+.part[data-slot="cpu"] {
+    left: 40px;
+    top: 40px;
+    width: calc(70px + var(--tier, 1) * 8px);
+    height: calc(70px + var(--tier, 1) * 8px);
+}
+.part[data-slot="gpu"] {
+    left: 190px;
+    top: 40px;
+    width: calc(110px + var(--tier, 1) * 16px);
+    height: calc(80px + var(--tier, 1) * 10px);
+}
+.part[data-slot="ram"] {
+    left: 40px;
+    top: 190px;
+    width: 160px;
+    height: 62px;
+    gap: 4px;
+    grid-template-rows: repeat(2, 1fr);
+    place-content: stretch;
+}
+.stick {
+    display: grid;
+    /* not done */
 }
