@@ -112,7 +112,7 @@ function tick(time) {
 
 function setSpinning(on) {
     spinning = on;
-    spinBtn.setAttribute("aria-pressed", String(on));
+    spinBut.setAttribute("aria-pressed", String(on));
     if (on ) {
         lastTime = performance.now();
         requestAnimationFrame(tick);
@@ -145,7 +145,7 @@ function handleFocusIn(event) {
 function updateChip(slot, part) {
     const el = $(`[data-slot="${slot}"]`);
     el.style.setProperty("--tier", part.tier);
-    el.querySelector(".part-name").textContext = part.name;
+    el.querySelector(".part-name").textContent = part.name;
     el.setAttribute("aria-label", `${el.dataset.label}: ${part.name}. Select to change.`);
 }
 
