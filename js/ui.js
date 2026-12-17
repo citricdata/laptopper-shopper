@@ -13,6 +13,8 @@ import {syncURL, readBuildFromURL} from "./share.js";
 import { PRESETS } from "./presets.js";
 // compare
 import {compareBuilds} from "./compare.js";
+// scene
+import {initScene, updateScene} from "./scene.js";
 
 
 const LABELS = {
@@ -156,8 +158,9 @@ function renderCompare() {
 }
 
 // runs every time there's a change
-function rendersummary () {
-    const {score, label, findings} = scoreBuild(state.build);
+function renderSummary () {
+    const result = scoreBuild(state.build);
+    const {score, label, findings} = result;
 
     // display the price
     priceEl.textContent = `$${calculatePrice(state.build)}`;
@@ -171,11 +174,12 @@ function rendersummary () {
     renderFindings(findings);
     updatePresetHighlight();
     renderCompare();
+    updateScene(state.build, result);
 }
 
 function renderAll() {
     renderSlots();
-    rendersummary();
+    renderSummary();
 }
 
 // persisting build
@@ -192,7 +196,7 @@ function handleSlotChange(event) {
     setPart(type, event.target.value);
     persist();
     // update the price
-    rendersummary();
+    renderSummary();
 }
 
 // one listener to handle all preset buttons
@@ -253,6 +257,7 @@ export function initUI() {
 
     renderPresets();
     renderAll();
+    initScene();
 
     slotsEl.addEventListener("change", handleSlotChange);
     presetsEl.addEventListener("click", handlePresetClick);
