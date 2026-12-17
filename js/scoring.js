@@ -27,7 +27,7 @@ export function estimateWatts(build) {
 const rules = [
     {
         id: "cpu-gpu-balance",
-        involves: ["cpu, gpu"],
+        involves: ["cpu", "gpu"],
         evaluate({ cpu, gpu }) {
             const gap = gpu.tier - cpu.tier;
             if (gap >= 2) {
@@ -49,7 +49,7 @@ const rules = [
     },
     {
         id: "ram-capacity",
-        involves: ["gpu, ram"],
+        involves: ["gpu", "ram"],
         evaluate({gpu, ram}) {
             const target = RAM_TARGET_BY_GPU[gpu.tier];
             if (ram.gb < target) {
