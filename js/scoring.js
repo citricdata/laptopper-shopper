@@ -144,11 +144,11 @@ export function scoreBuild(build) {
 
     const findings = rules.map((rule) => {
         const result = rule.evaluate(parts);
-        return result ? { ruleId: rule.id, ...result } : null;
-        }).filter(Boolean);
+        return result ? { ruleId: rule.id, involves: rule.involves, ...result } : null;
+    }).filter(Boolean);
 
     const totalPenalty = findings.reduce((sum, finding) => sum + finding.penalty, 0);
     const score = Math.max(0, 100 - totalPenalty);
 
-    return result ? {ruleId: rule.id, involves: rule.involves, ...result} : null;
+    return { score, label: labelFor(score), findings };
 }
