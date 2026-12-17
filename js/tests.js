@@ -71,7 +71,7 @@ console.assert(better.fixed.length === worse.introduced.length, "fixed and intro
 console.assert(estimateWatts(defaultBuild()) === 36, "default build draws 36 W (15 0 6 15)");
 
 // every finding says what part it poitns at, real categories
-for (const finding of scoreBuild(lopsided).findings) {
+for (const finding of scoreBuild(notB).findings) {
     console.assert(
         Array.isArray(finding.involves) && finding.involves.length > 0 && finding.involves.every((slot) => slot in PARTS),
         `finding "${finding.ruleId}" needs a valid involves list`
