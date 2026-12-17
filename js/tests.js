@@ -35,8 +35,8 @@ console.assert(
 );
 
 const messy = sanitizeBuild({cpu: "cpu-i9-13900hx", gpu: "<script>alert(1)</script>", oioi: "yes"});
-console.assert(messy.cpu = "cpu-i9-13900hx", "valid ids kept");
-console.assert(messy.gpu = "gpu-igpu", "invalid ids fall to default");
+console.assert(messy.cpu === "cpu-i9-13900hx", "valid ids kept");
+console.assert(messy.gpu === "gpu-igpu", "invalid ids fall to default");
 console.assert(!("hacker" in messy), "unknown categories dropped");
 
 // build survives query string
