@@ -1,5 +1,5 @@
 import { calculatePrice } from "./pricing.js";
-import { scoreBuild } from "./scoring.js";
+import { scoreBuild, estimateWatts } from "./scoring.js";
 import { defaultBuild, sanitizeBuild } from "./state.js";
 import { PARTS} from "./data.js";
 import {PRESETS} from "./presets.js";
@@ -67,3 +67,13 @@ const worse = compareBuilds(balanced, notB);
 console.assert(worse.scoreChange < 0 && worse.introduced.length > 0, "not balanced is worse than balanced");
 const better = compareBuilds(notB, balanced);
 console.assert(better.fixed.length === worse.introduced.length, "fixed and introduced should be same");
+
+console.assert(estimateWatts(defaultBuild()) === 36, "default build draws 36 W (15 0 6 15)");
+
+// every finding says what part it poitns at, real categories
+for (const finding of scoreBuild(lopsided).findings) {
+    console.assert(
+        Array.isArray(finding.involves) && finding.involves.length > 0 && finding.involves.every((slot) => slot in PARTS),
+        `finding "${finding.ruleId}" needs a valid involves list`
+    );
+}
