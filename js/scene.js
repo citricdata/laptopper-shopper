@@ -84,3 +84,60 @@ Object.assign(labelRenderer.domElement.style, {
     inset: "0", // stretch over canvas
     pointerEvents: "none", // clicks pass through to canvas under
 })
+sceneEl.append(labelRenderer.domElement);
+
+// make the scene, the actual 3d space. the "stage" of sorts
+const scene = new THREE.Scene();
+
+// perspective camera (fov, aspect, near, far)
+const camera = new THREE.PerspectiveCamera(
+    // field of view, vertical fov in degrees
+    35,
+    // aspect ratio. for now it's square enough
+    1,
+    // nearest from camera things get rendered
+    .1,
+    // furthest from camera that things get rendered
+    500
+);
+// set camera position
+camera.position.set(20, 15, 25); //up, left, in front
+
+// orbit controls: drag, wheel, right-drag to pan, pinch on touch
+// far better than what we had previously with css
+// move camera around the target, keep pointed at it
+// https://threejs.org/docs/#OrbitControls
+const controls = new OrbitControls(camera, renderer.domElement);
+// how fast it rotates if autoRotate is true. for the auto spin feature
+controls.autoRotateSpeed = 2; // default 30sec per orbit @ 60fps
+// damping is that it keeps sort of going after let go. inertia
+controls.enableDamping = true;
+controls.dampingFactor = .08; // a little more than default of .05
+controls.minDistance = 12; // dont wanna zoom inside the laptop
+controls.maxDistance = 70; // don't wanna go too far out
+// max angle for orbiting vertically, range is [0, Math.PI] radians
+controls.maxPolarAngle = Math.PI * .5; // ninety degrees open
+
+// method
+controls.listenToKeyEvents(sceneEl); // get inputs like arrow keys from scene el
+
+// save & update
+controls.update();
+controls.saveState();
+
+/* lights: MeshStandardMaterial needs lights
+   ambient light lights it all equaly
+   directional light is like the sun: rays from one direction, make top faces bright compared to sides */
+// https://threejs.org/docs/?q=light#AmbientLight
+scene.add(new THREE.AmbientLight(0xffffff, 1.2)); // pure white
+// https://threejs.org/docs/?q=light#DirectionalLight
+const directionalLight = new THREE.DirectionalLight(0xffffff, 2.5); // pure white, but more intense
+directionalLight.position.set(20, 15, 25); //would it work from the camera's POV?
+scene.add(directionalLight);
+
+// grid floor to orient, bring that blueprint look: https://threejs.org/docs/?q=grid#GridHelper
+const floor = new THREE.GridHelper(60, 60, 0xffffff, 0xffffff); //size, divisions, color of center line, color of lines of grid. pure white for now
+floor.position.y = -1.5; // below the chassis
+floor.material.transparent = true;
+floor.material.opacity = .5;
+scene.add(floor);
