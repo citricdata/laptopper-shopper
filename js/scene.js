@@ -141,3 +141,90 @@ floor.position.y = -1.5; // below the chassis
 floor.material.transparent = true;
 floor.material.opacity = .5;
 scene.add(floor);
+
+// shared building blocks
+// blocks are geometry and material, shape & look
+// use box geometry: https://threejs.org/docs/?q=Box#BoxGeometry
+const UNIT_BOX = new THREE.BoxGeometry(1,1,1); // initial value
+
+// get ouline of box drawn as lines. also shared, all boxes with same outline
+// https://threejs.org/docs/?q=edges#EdgesGeometry
+const UNIT_EDGES = new THREE.EdgesGeometry(UNIT_BOX);
+const LINES = new THREE.LineBasicMaterial({color: COLORS.line}); // the cyan type color
+// deck outline needs its own material. fades when layers are pushed together
+const DECK_LINES = new THREE.LineBasicMaterial({color: COLORS.line, transparent: true});
+
+// draws the outline of mesh, adds a line segments object as the child
+// children inherit everything, so outlien follows box
+function addEdges(mesh, material = LINES) {
+    const edges = new THREE.LineSegments(UNIT_EDGES, material);
+    // raycasting would otherwise treat them clickable, steal clicks. replace with one doing nothing
+    edges.raycast = () => {};
+    mesh.add(edges);
+}
+
+// see through cyan surface. 
+// https://threejs.org/docs/?q=meshb#MeshBasicMaterial
+function blueprintMaterial(opacity) {
+    return new THREE.MeshBasicMaterial({color: COLORS.line, transparent: true, depthWrite: false,});
+    // ignores lights. good for plates and decorations
+}
+
+// convert box from css into three js numbers
+// difference: css from corner, three js by center. top is the back edge, so -z. half the plate, move origin from corner to middle
+// plate should be 560 & 380, so half of that is 280 and 190. origin is this middle
+// center is (x, z), size is (w, d) in worlde units (hence mutliplying by K)
+function css(left, top, w, d) {
+    return {
+        x: (left + w/2 - 280) * K,
+        z: (top + d/2 - 190) * K,
+        w: w * K,
+        d: d * K,
+    }
+}
+
+/* slot by slot 
+    one slot = one category
+    ram & storage are mor e complex, multiple things. 
+    but highlight = recolr all materials at once
+*/
+
+const slots = {};
+for (const name of ["cpu", "gpu", "ram", "storage", "display"]) {
+    slots[name] = {
+        // filled in as parts are added
+        materials: [],
+        meshes: [],
+        // resting emissive. display is a tad bit brighter than the others
+        baseEmissive: name === "display" ? 0x0f4a7a : 0x06263f, // #0f4a7a, #06263f
+        hover: false,
+        selected: false,
+        severity: null, // null, warn or bad, null and bad have their colors
+    };
+}
+
+// MeshStandardMaterial reacts to light and does emissives. use for highlighting.
+// one simple property to change, kind of nice
+// unlike ___basic____ standard reacts to lights. ___basic______ ignores all lights, it's more uniform
+// https://threejs.org/docs/?q=meshsta#MeshStandardMaterial
+function newPartMaterial(slot) {
+    const material = new THREE.MeshStandardMaterial({
+        color: COLORS.body,
+        emissive: slots[slot].baseEmissive,
+        emissiveIntensity: .5, // default is 1
+        metalness: .25, // sort of closer to nonmetal
+        transparent: true,
+        opacity: .9,
+    });
+    slots[slot].materials.push(material); // register so we can apply it later
+    return material;
+}
+
+// objects that need repositioning per frame
+const boardParts = [];
+// clickable objects
+const pickables = [];
+
+// next: create a box to sit on the component plate. use the unit box, slot
+// THREE.Mesh function: https://threejs.org/docs/?q=mesh#Mesh
+// mesh combines 3d shape with the material so we can actually render it...
