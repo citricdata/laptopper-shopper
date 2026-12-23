@@ -228,3 +228,77 @@ const pickables = [];
 // next: create a box to sit on the component plate. use the unit box, slot
 // THREE.Mesh function: https://threejs.org/docs/?q=mesh#Mesh
 // mesh combines 3d shape with the material so we can actually render it...
+function addBoardPart(slot, layout) {
+    const mesh = new THREE.Mesh(UNIT_BOX, newPartMaterial(slot));
+    mesh.userData = {slot, layout: {y0: 0, ...layout}, lift: 0};
+
+    // start from size & place
+    mesh.scale.set(layout.w, layout.h, layout.d);
+    mesh.position.set(layout.x, 0, layout.z); // y = 0 as animating would compute height
+
+    addEdges(mesh);
+    scene.add(mesh);
+
+        // add to all lists
+    boardParts.push(mesh);
+    pickables.push(mesh);
+    slots[slot].meshes.push(mesh);
+    return mesh;
+}
+
+// model ; built once, never again
+
+// function to make plates, can't bleieve i forgot this earlier
+function makePlate(opacity, lineMaterial = LINES) {
+    const plate = new THREE.mesh(UNIT_BOX, blueprintMaterial(opacity));
+    plate.scale.set(W, PLATE, D);
+    addEdges(plate, lineMaterial);
+    return plate;
+}
+
+// layers 1 & 2
+const casePlate = makePlate(.07);
+const boardPlate = makePlate(.07);
+scene.add(casePlate, boardPlate);
+
+// layer 3 is the keyboard. we can do 104 keys as one mesh, one draw call. do a 4x26
+const keyMaterial = new THREE.MeshStandardMaterial({color: 0x2a7fb5, transparent: true, opacity: .8}); //color: #2a7fb5, blue
+const padMaterial = new THREE.MeshStandardMaterial({color: 0x2a7fb5, transparent: true, opacity: .8}); // same for keypad
+const deckPlate = makePlate(.07, DECK_LINES);
+const deckGroup = new THREE.Group(); // 3js version of a list, everything in the list can be updated together.
+
+const KEY_COLS = 26;
+const KEY_ROWS = 4;
+const keyArea = css(30, 36, 500, 190);
+const cellW = keyArea.w/KEY_COLS;
+const cellD = keyArea.d/KEY_ROWS;
+
+// InstancedMesh to help us render many similar objects with different transofmrations. improve performance
+// https://threejs.org/docs/?q=instancedmesh#InstancedMesh
+const keys = new THREE.InstancedMesh(UNIT_BOX, keyMaterial, KEY_COLS * KEY_ROWS); // geometry | material | count
+// scratch object to build key matrix
+// https://threejs.org/docs/?q=object#Object3D
+const scratch = new THREE.Object3D();
+// 2d array time! our draw call. we can move around dummy instead of just manually calculating matrixes
+for (let row = 0; row < KEY_ROWS; row++) {
+    for (let col = 0; col < KEY_COLS; col++) {
+        dummy.position.set(
+            // start in top left corner, step across to center each key inside grid cell
+            keyArea.x - keyArea.w / 2 + (col + .5) * cellW,
+            // plate is .2 thick, put key slightly on top
+            PLATE/2 + .05,
+            // similar to x
+            keyArea.z - keyArea.d / 2 + (row + .5) * cellD
+        );
+        // scale it. leave a 10% gap, set height to .15
+        dummy.scale.set(cellW * .9, .15, cellD * .9);
+        // save them
+        dummy.updateMatrix();
+        // save to a flat index inside instancedMesh
+        keys.setMatrixAt(row * KEY_COLS + col);
+    }
+}
+// allows us to make changes in the future
+keys.instanceMatrix.needsUpdate = true;
+
+// next is the keypad, should be more simple as it's just 1 pad
