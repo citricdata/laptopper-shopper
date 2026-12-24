@@ -302,3 +302,66 @@ for (let row = 0; row < KEY_ROWS; row++) {
 keys.instanceMatrix.needsUpdate = true;
 
 // next is the keypad, should be more simple as it's just 1 pad
+const padBox = cssBox(210, 250, 140, 90);
+const pad = new THREE.Mesh(UNIT_BOX, padMaterial);
+pad.scale.set(padBox.w, .06, padBox.d); // make it less y, thinner
+pad.position.set(padBox.x, PLATE/2 + .05, padBox.z); // same y as the keys should work
+
+// keep everything in the deck together
+deckGroup.add(deckPlate, keys, pad);
+scene.add(deckGroup);
+
+// if layers are pushed together, the deck sits right over them nad would hide them. 
+// fades: later multiply their opacity by a fade factor in the animating
+const deckFades = [
+    [deckPlate.material, .07],
+    [DECK_LINES, 1], // this one stays full opacity
+    [keyMaterial, .8],
+    [padMaterial, .5], // a little less than the keys
+];
+
+/* CONFIGURABLE PARTS TIME!!! */
+// size doesn't matter, updateScene() will overwrite layouts when ui.js calls it
+const parts = {
+    cpu: addBoardPart("cpu", {...css(40,40,78,78), h: .4}),
+    gpu: addBoardPart("gpu", {...css(190,40,126,90), h: .4}),
+    ssd: addBoardPart("storage", {...css(230,196,190,40), h:.2}),
+};
+
+// ram: two stick-shaped boxes. if build is one stick then the second is a faint slot
+const ramSticks = [
+    addBoardPart("ram", {...css(44,194,152,25), h:.22}),
+    addBoardPart("ram", {...css(44,223,152,25), h:.22}),
+];
+
+
+// four memory chips to be on the ssd. ssd height is .2
+// depending on capacity updateScene will show from 1 to four, hide the rest. 
+// clicking on them leads to storage.
+// separate meshes, ssd mesh has different scale, avoid distortion
+const ssdChips = Array.from({length: 4}, (_, i) => 
+    addBoardPart("storage", {...css(236+ i*18, 205, 12, 18), h: .24, y0: .2})
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function updateScene() {
+
+}
