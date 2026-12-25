@@ -302,7 +302,7 @@ for (let row = 0; row < KEY_ROWS; row++) {
 keys.instanceMatrix.needsUpdate = true;
 
 // next is the keypad, should be more simple as it's just 1 pad
-const padBox = cssBox(210, 250, 140, 90);
+const padBox = css(210, 250, 140, 90);
 const pad = new THREE.Mesh(UNIT_BOX, padMaterial);
 pad.scale.set(padBox.w, .06, padBox.d); // make it less y, thinner
 pad.position.set(padBox.x, PLATE/2 + .05, padBox.z); // same y as the keys should work
@@ -342,6 +342,50 @@ const ramSticks = [
 const ssdChips = Array.from({length: 4}, (_, i) => 
     addBoardPart("storage", {...css(236+ i*18, 205, 12, 18), h: .24, y0: .2})
 );
+
+/* DECORATIONS */
+// battery: handled by same animation, but slot is null so it's not highlighted or clickable
+const batteryLayout = {y0: 0, ...css(40, 280, 480, 70), h:.35};
+const battery = new THREE.Mesh(UNIT_BOX, blueprintMaterial(.1));
+battery.userData = {slot: null, layout: batteryLayout, lift: 0};
+battery.scale.set(batteryLayout.w, batteryLayout.h, batteryLayout,d);
+battery.position.set(batteryLayout.x, 0, batteryLayout.z); // zero y
+addEdges(battery);
+scene.add(battery);
+boardParts.push(battery);
+
+// the fan. ring & 8 blades. rotating group would spin everything on it
+const fan = new THREE.Group();
+
+// lets put everything in a bare block to avoid chaos
+{
+    // all the fan work
+    const ring = new THREE.Mesh(
+        // https://threejs.org/docs/?q=ringgeo#RingGeometry
+        new THREE.RingGeometry(1.25, 1.5, 50), // innerRadius, outerRadius, segments
+        new THREE.MeshBasicMaterial({color: COLORS.line, side: THREE.DoubleSide, transparent: true, opacity: .6})
+    );
+
+    ring.rotation.x = -Math.PI / 2; // rotate -90 degrees, clockwise, flat on floor
+    fan.add(ring);
+
+    const bladeMaterial = new THREE.MeshStandardMaterial({color: COLORS.body});
+    for (let i = 0; i < 8; i++) {
+        const angle = (i/8) * Math.PI / 2; // make it evenly spaced around the circle...
+        const blade = new THREE.Mesh(UNIT_BOX, bladeMaterial);
+        blade.scale.set(1.1, .05, .4); // long, flat, thin
+        // put the blade's center .7 units from the hub, in angle direction
+        blade.position.set(Math.cos(angle) * .7, 0, Math.sin(angle) * .7);
+        // god i hate math
+        // rotating around y by -angle will turn the blade's long axis to point outward
+        blade.rotation.y = -angle;
+        fan.add(blade);
+    }
+}
+
+const fanSpot = css(400, 40, 120, 120);
+fan.position.set(fanSpot.x, 0, fanSpot.z); // once again y is set in an animate function
+scene.add(fan);
 
 
 
