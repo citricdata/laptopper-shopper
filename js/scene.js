@@ -389,11 +389,75 @@ scene.add(fan);
 
 
 
+// TIME FOR THE LID!!!
+// objects rotate around origin; empty group with origin that is the hinge line. 
+// put the lid panel inside it, but offest upward. rotate the group
+const lidPivot = new THREE.Group();
+lidPivot.position.z = -D / 2; // back edge
+scene.add(lidPivot);
 
+// lid body. y position is LID_H / 2. stands on the hinge line instead of being centered on it
+const lidPanel  = new THREE.Mesh(UNIT_BOX, blueprintMaterial(.08));
+lidPanel.scale.set(W, LID_H, PLATE);
+lidPanel.position.y = LID_H/2;
+addEdges(lidPanel);
+lidPivot.add(lidPanel);
 
+// hinge is a cylinder along the hinge line... cylinders born standing up so we rootate 90 degrees along z
+// https://threejs.org/docs/#CylinderGeometry
+const hinge = new THREE.Mesh(
+    new THREE.CylinderGeometry(.18, .18, W-2, 16), // top radius, bottom radius, heihgt, radial segments
+    new THREE.MeshBasicMaterial({color: COLORS.line, transparent: true, opacity: .5})
+);
+hinge.rotation.z = Math.PI/2;
+lidPivot.add(hinge);
 
+// display's pixel grid. instead of hundreds of lines we can draw one square, use it as a texture, repeat it many times
+// repeat it N times. bigger N means greater resolution, finer? updateScene changes it based on display
+function makeGridTexture() {
+    const canvas = document.createElement("canvas"); // off-screen 2D canvas
+    // let's do 32x32 for now
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext("2d"); // CanvasRenderingContext2D https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D
+    ctx.fillStyle = "#0f3f66"; // another strange blue returns
+    ctx.fillRect(0, 0, 32 ,32);
+    ctx.strokeStyle = "#6cc8ff"; // lighter blue for the border
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, 0, 32, 32);
 
+    // https://threejs.org/docs/?q=canvaste#CanvasTexture
+    // allows us to create a texture from that canvas element
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping; // makes the tile infinite
+    texture.wrapT = THREE.RepeatWrapping; // veritcally too
+    // make brightness accurate, ordinary colors
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4; // keep lines crisp when veiwed
+    return texture;
+}
 
+const displayTexture = makeGridTexture();
+const displayMaterial = new THREE.MeshStandardMaterial({ // better real rendering vs basic
+    // map is the color texture
+    map: displayTexture,
+    roughness: .4,
+    transparent: true,
+    opacity: .9,
+    emissive: slots.display.baseEmissive,
+    emissiveIntensity: .6,
+});
+slots.display.materials.push(displayMaterial); // higlighitng shall reach it
+
+// glass: thin box on the lid's front face. facing viewer, +z. child of lidPivot so it swings with the lid.
+const displayMesh = new THREE.Mesh(UNIT_BOX, displayMaterial);
+displayMesh.scale.set( W - .6, LID_H - .6, .06);
+displayMesh.position.set(0, LID_H/2, PLATE/2+.05);
+displayMesh.userData = { slot: "display" }; // confirm that it is interactive, keep that metadata
+addEdges(displayMesh);
+lidPivot.add(displayMesh); // swings with the lid, child as mentioned above
+pickables.push(displayMesh); // clickable :)
+slots.display.meshes.push(displayMesh); // higlightable.... and still moves with the lid
 
 
 
