@@ -460,8 +460,40 @@ pickables.push(displayMesh); // clickable :)
 slots.display.meshes.push(displayMesh); // higlightable.... and still moves with the lid
 
 
+/* LABELS: HTML IN A 3D SCENE */
+// use CSS2DObject. wraps a normal div. child of 3d object, label Renderer to keep it like that. text stays crisp, styled with css (.label)
+// connctes to 3d vecotr: https://threejs.org/docs/?q=vector3#Vector3
+const labels = {};
 
+// function to add labels
+// offset is the parents local space. 
+function addLabel(key, parent, offset) {
+    const element = document.createElement("div");
+    element.className = "label";
+    element.innerHTML = "<b></b><span></span><i></i>"; //tag, name, optional small detail
 
+    // https://threejs.org/docs/#CSS2DObject
+    const object = new CSS2DObject(element);
+    object.position.copy(offset); // copy coords
+    parent.add(object);
+
+    const [tag, name, meta] = element.children;
+    labels[key] = {tag, name, meta};
+}
+
+function setLabel(key, tag, name, meta = "") {
+    labels[key].tag.textContent = tag; // safer than innetr html
+    labels[key].name.textContent = name;
+    labels[key].meta.textContent = meta; // the empty <i> hide themselves via css
+}
+
+addLabel("cpu", parts.cpu, new THREE.Vector3(0, .5, 0));
+addLabel("gpu", parts.gpu, new THREE.Vector3(0, .5, 0));
+addLabel("ram", ramSticks[0], new THREE.Vector3(0, .5, 0));
+addLabel("storage", parts.ssd, new THREE.Vector3(0, .5, 0));
+addLabel("display", displayMesh, new THREE.Vector3(0, 0, .6)); // .6, just in front of the glass
+addLabel("battery", battery, new THREE.Vector3(0, .5, 0));
+setLabel("battery", "BATTERY", "Not configurable"); // static; never updated again
 
 
 
