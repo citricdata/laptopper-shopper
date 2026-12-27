@@ -496,7 +496,87 @@ addLabel("battery", battery, new THREE.Vector3(0, .5, 0));
 setLabel("battery", "BATTERY", "Not configurable"); // static; never updated again
 
 
+// highlight state
+// each slot has: hover, selected, severity
 
+// tuyrn flags into color && lift. if several are true priority is: selected bad warn hover rest
+function applyState(name) {
+    const slot = slots[name];
+
+    let emissive = slot.baseEmissive; // from line 199: baseEmissive: name === "display" ? 0x0f4a7a : 0x06263f, // #0f4a7a, #06263f
+    if (slot.hover) emissive = hover_emissive;
+    if (slot.severity === "warn") emissive = COLORS.warn;
+    if (slot.severity === "bad") emissive = COLORS.bad;
+    if (slot.selected) emissive = COLORS.accent;
+    // in reverse order to override
+
+    for (const material of slot.materials) material.emissive.setHex(emissive);
+
+    // hovered/seleced => float up
+    // use animate function for support later
+    // display doesn't lift tho, as its attached
+    const lifted = name !== "display" && (slot.hover || slot.selected);
+    for (const mesh of slot.meshes) mesh.userData.lift = lifted ? LIFT:0;
+}
+
+let hoveredSlot = null;
+function setHover(name) {
+    // function to call applyState throughotu
+    if (name === hoveredSlot) return; // nothing changed, skip
+
+    if (hoveredSlot) {
+        slots[hoveredSlot].hover = false;
+        applyState(hoveredSlot);
+    }
+    hoveredSlot = name;
+    if (name) {
+        slots[name].hover = true;
+        applyState(name);
+    }
+    renderer.domElement.style.cursor = name ? "pointer" : ""; // if name has a truthy value then cursor becomes pointer
+}
+
+// selected, dropdown has keyboard focus. only one at a time
+function setSelected(name) {
+    for (const [key, slot] of Object.entries(slots)) {
+        const selected = key === name;
+        if (slot.selected !== selected) { //only update slots wiht actually flipped states
+            slot.selected = selected;
+            applyState(key);
+        }
+    }
+}
+
+const SEVERITY_RANK = {warn: 1, bad: 2}; // info not needed as it doesnt highlight
+
+// look at all the findings and give the worst problem that involves it.
+// see scoring.js
+function markProblems(findings) {
+    const worst = {}; // slot name => warn or bad
+
+    for (const finding of findings) {
+        // only those that cost points, only warn/bad severities
+        if (finding.penalty === 0 || !(finding.severity in SEVERITY_RANK)) continue;
+
+        for (const slot of finding.involves ?? []) {
+            const current = SEVERITY_RANK[worst[slot]] ?? 0; // 0 if the slot has nothing yet
+            if (current < SEVERITY_RANK[finding.severity]) worst[slot] = finding.severity;
+        }
+    }
+
+    // write the result into every slot
+    // including clearing those with no longer problems
+    for (const name of Object.keys(slots)) {
+        slots[name].severity = worst[name] ?? null;
+        applyState(name);
+    }
+}
+
+
+
+// MOTION STATTETETTETETETE
+// For each animated value there is a current value and a target. buttons and sliders change target; animate moves current toward target a little each frame
+// replaces css transitions
 
 
 
