@@ -577,11 +577,71 @@ function markProblems(findings) {
 // MOTION STATTETETTETETETE
 // For each animated value there is a current value and a target. buttons and sliders change target; animate moves current toward target a little each frame
 // replaces css transitions
+const motion = {
+    explode: EXPLODED,      // gap between layers
+    explodeTarget: EXPLODED,
+    lid: 15,    // current lid angle in degrees
+    lidTarget: 15,
+    fanSeconds: 2, // seconds per rev
+}
 
 
 
+// updateScene: called by uijs after every change
+// changes targets & flags
+/* paramters:
+    build: IDs of cpu, gpu, etc. in a {} list
+    result = object from scoreBuild() with {score, label, findings}
+*/
+function updateScene(build, result) {
+    // turn IDs into full part objects
+    const {cpu, gpu, ram, storage, display} = resolveBuild(build);
+    const watts = estimateWatts(build); // from scoring.js
 
+    // make cpu bigger and thicker with every tier
+    const cpuSize = 70 + cpu.tier * 8;
+    // .assign(a,b,c) copies properties of b and c into a object in place, same one render loop reads
+    Object.assign(parts.cpu.userData.layout, css(40, 40, cpuSize, cpuSize), {h: .3 + cpu.tier * .06}); // final part to make it thicker
+    setLabel("cpu", "CPU", cpu.name);
 
-function updateScene() {
+    // gpu is the same idea. keep top left corner put
+    Object.assign(parts.gpu.userData.layout,
+        css(190, 40, 110 + gpu.tier*16, 80 + gpu.tier*10),
+        {h: .35 + gpu.tier * .07}
+    );
+    setLabel("gpu", "GPU", gpu.name);
 
+    // ram: 8gb is one stick, otherwise it's two matched sticks
+    const stickCount = ram.gb === 8 ? 1 : 2;
+    ramSticks.forEach((stick, index) => {
+        const filled = index < stickCount;
+        stick.material.opacity = filled ? .9  : .15; // empty slot is more faded
+        stick.material.color.setHex(filled ? COLORS.good : COLORS.body); // occupied = green :)
+    });
+    setLabel("ram", "MEMORY", ram.name, `${stickCount} x ${ram.gb / stickCount}GB`);
+
+    // storage: 1 chip for doubling of capacity. use log2
+    const chipCount = Math.round(Math.log2(storage.gb/256)) + 1;
+    ssdChips.forEach((chip, index) => {chip.visible = index < chipCount;}); // unlike ram just don't show the extra possible chips
+    setLabel("storage", "STORAGE", storage.name);
+
+    // display: high res = finer grid
+    // columns = how many times it repeats; rows = columns scaled by aspect ratio so it's squares
+    const columns = 10 + display.gpuDemand * 5; // use gpu demand as we don't have a numeric way for this
+    displayTexture.repeat.set(columns, columns * (displayMesh.scale.y / displayMesh.scale.x));
+    setLabel("display", "DISPLAY", display.name, `${display.hz}Hz needs GPU tier ${display.gpuDemand}+`); // providing adtl. detail
+
+    // color problems from score.js info
+    markProblems(result.findings);
+
+    // fan idea; hotter build = faster spin
+    motion.fanSeconds = Math.max(0.35, 2.6 - watts / 130); // make sure it can't go over .35 seconds
+
+    // accessibility
+    sceneEl.setAttribute("aria-label", `3D diagram: ${cpu.name}, ${gpu.name}, ${ram.name}, ${storage.name}, ${display.name}.`);
+
+    // title block, plain HTML in the bottom right corner
+    document.getElementById("tb-watts").textContent = `${watts} W`;
+    document.getElementById("tb-price").textContent = `$${calculatePrice(build)}`;
+    document.getElementById("tb-score").textContent = `${result.score}/100`;
 }
