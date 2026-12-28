@@ -645,3 +645,30 @@ function updateScene(build, result) {
     document.getElementById("tb-price").textContent = `$${calculatePrice(build)}`;
     document.getElementById("tb-score").textContent = `${result.score}/100`;
 }
+
+// picking, parts under the mouse
+// raycasting: shooting invisible ray from the camera through mouse, into the scene to see what it hits
+// https://threejs.org/docs/?q=rayca#Raycaster for THREE.Raycaster
+// on the other hand the mouse is 2d so we have use Vector2 https://threejs.org/docs/?q=vector2#Vector2
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2(); // reuse every call
+
+// returning the slot name, or null (if the mouse isn't over a part)
+function pickSlot(event) {
+    const rect = renderer.domElement.getBoundingClientRect(); // get the exact size & on-screen position of canvas el
+
+    // ray needs normalized coordinates. x and y from -1 to +1, y points up
+    pointer.set( ((event.clientX - rect.left) / rect.width) * 2 - 1  ,  -((event.clientY - rect.top) / rect.height) * 2 + 1); 
+    // normalize between 0 and 1, and then double so it's between 0 and 2, then -1 for x and +1 for y
+
+    raycaster.setFromCamera(pointer, camera);
+
+    // only test objects in pickables. not children.
+    // results are nearest first, the one you're visually clicking on
+    const [nearest] = raycaster.intersectObjects(pickables, false); // false as it's not recursive, it's one time. only searching for pickables
+    // doing [] around nearest returns the first item in the array the function would return
+
+    return nearest ? nearest.object.userData.slot : null; // if nearest isn't truthy it returns null
+}
+
