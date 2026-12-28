@@ -672,3 +672,53 @@ function pickSlot(event) {
     return nearest ? nearest.object.userData.slot : null; // if nearest isn't truthy it returns null
 }
 
+// CLICK vs DRAG
+// orbit controls uses same mouse gesture for orbiting.
+// we remember where press started, only count as click if the pointer didn't move a lot
+let pressedAt = null;
+function handlePointerDown(event) {
+    pressedAt = {x: event.clientX, y: event.clientY};
+}
+
+function handlePointerUp(event) {
+    if (!pressedAt) return;
+    
+    // find the distance between start and end
+    const moved = Math.hypot(event.clientX - pressedAt.x, event.clientY - pressedAt.y);
+    
+    pressedAt = null;
+
+    if (moved > 5) return; // it was an orbit drag if > 5 pixels, not a click
+
+    // real click: send keyboard focus to matching dropdown in the sidebar
+    // focus event lights the part up (set up in InitScene)
+    const slot = pickSlot(event);
+    if (slot) document.querySelector(`select[data-type="${slot}"]`)?.focus();
+}
+
+function handlePointerMove(event) {
+    if (event.buttons !== 0) return; // button is held = user is dragging; leave
+    setHover(pickSlot(event));
+}
+
+//RENDER LOOP TIME
+// animate before next screen repaint. 60fps possible?
+// everything changing over time is here
+
+
+
+
+
+
+// function animate()
+
+// keep everything in step with the size of the stage, resize
+// function resize()
+
+
+
+
+
+// wiring and starting, called once by ui.js
+
+// export function initScene()
