@@ -5,6 +5,16 @@
     <meta name = "viewport" content = "width=device-width, initial-scale=1.0">
     <title>LaptopperShopper</title>
     <link rel = "stylesheet" href = "css/style.css">
+
+    <script type = "importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
+
     <script type = "module" src = "js/main.js"></script>
 </head>
 
@@ -60,6 +70,7 @@
         <div class = "stage-toolbar" role = "toolbar" aria-label = "3D view controls">
             <button type = "button" id = "toggle-explode" aria-pressed = "true">Exploded View</button>
             <button type = "button" id = "toggle-spin" aria-pressed = "false">Auto-spin</button>
+            <button type = "button" id = "toggle-labels" aria-pressed="true">Labels</button>
             <button type = "button" id = "reset-view">Reset View</button>
             <label class = "lid-control">
                 Lid Angle
@@ -67,66 +78,7 @@
             </label>
         </div>
 
-        <div class = "scene" id = "scene" tabindex = "0" role = "group" aria-label = "3D Laptop. Arrow keys rotate, plus/minus zoom.">
-
-            <div class = "laptop" id = "laptop" data-exploded = "true">
-
-                <!-- layer 1: chassis -->
-                <div class = "layer layer-case">
-                    <span class = "layer-label">LAYER 1: CHASSIS</span>
-                </div>
-
-                <!-- layer 2: configurable parts-->
-                <div class = "layer layer-board">
-                    <span class = "layer-label">LAYER 2: COMPONENTS</span>
-                    <div class = "hinge"></div>
-                    <div class = "battery">BATTERY PACK</div>
-                    <div class = "fan"></div>
-
-                    <button type = "button" class = "part" data-slot = "cpu" data-label = "CPU">
-                        <span class = "part-tag">CPU</span>
-                        <span class = "part-name"></span>
-                    </button>
-
-                    <button type = "button" class = "part" data-slot = "gpu" data-label = "GPU">
-                        <span class = "part-tag">GPU</span>
-                        <span class = "part-name"></span>
-                    </button>
-
-                    <button type = "button" class = "part" data-slot = "ram" data-label = "Memory">
-                        <span class = "stick"></span>
-                        <span class = "stick"></span>
-                    </button>
-
-                    <button type = "button" class = "part" data-slot = "storage" data-label = "Storage">
-                        <span class = "chips"></span>
-                        <span class = "part-name"></span>
-                    </button>
-                </div>
-
-
-                <!-- layer 3: keyboard deck -->
-                <div class = "layer layer-deck">
-                    <span class = "layer-label">LAYER 3: KEYBOARD</span>
-                    <div class = "keys"></div>
-                    <div class = "trackpad"></div>
-                </div>
-
-
-                <!-- lid, hinged at back edge of chasis -->
-                <div class = "screen">
-                    <div class = "screen-face screen-front">
-                        <button type = "button" class = "part part-display" data-slot = "display" data-label = "Display">
-                            <span class = "part-tag">DISPLAY</span>
-                            <span class = "part-name"></span>
-                            <span class = "part-meta"></span>
-                        </button>
-                    </div>
-                    <div class = "screen-face screen-back">TEST</div>
-                </div>
-
-
-            </div>
+        <div class = "scene" id = "scene" tabindex = "0" role = "group" aria-label = "3D diagram of your laptop.">
         </div>
 
         <dl class = "title-block" aria-hidden = "true">

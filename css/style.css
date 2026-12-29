@@ -19,7 +19,6 @@
     --level-questionable: orange;
     --level-poor: red;
     --level-info: cyan;
-    --panel-bg: white;
     --track: beige;
 
     --font-ui: system-ui, Roboto, sans-serif;
@@ -100,8 +99,6 @@ select {
     position: relative;
     overflow: hidden;
     background:
-        linear-gradient(var(--line-faint) 1px, transparent 1px) 0 0 / 40px 40px,
-        linear-gradient(90deg, var(--line-faint) 1px, transparent 1px) 0 0 / 40px 40px,
         radial-gradient(circle at 50% 45%, #0f4172 0%, var(--bg-deep) 72%);
 }
 
@@ -117,7 +114,7 @@ select {
 }
 
 .tagline {
-    margin-bottom: 0.25rem 0 0;
+    margin-bottom: 0 .25rem 0 0;
     color: var(--ink-dim);
     font-size: 0.9rem;
 }
@@ -340,7 +337,7 @@ select {
     grid-template-columns: auto auto;
     margin: 0;
     font: 0.7rem var(--font-mono);
-    background: (6, 26, 48, 0.8);
+    background: rgba(6, 26, 48, 0.8);
     border: 1px solid var(--line);
     pointer-events: none;
 }
@@ -365,319 +362,59 @@ select {
     border-bottom: 0;
 }
 
-/* 3d  scene */
-
+/* old 3d  scene - gone in this branch*/
+/* new 3d scene: updated for three.js */
 .scene {
     position: absolute;
     inset: 0;
-    perspective: 1500px;
-    perspective-origin: 50% 40%;
-    cursor: grab;
-    touch-action: none; /* handle it ourselves */
-    user-select: none;
-    -webkit-user-select: none;
 }
-.scene.is-dragging {
-    cursor: grabbing;
-}
+
 .scene:focus-visible {
     outline-offset: -4px;
 }
-
-.laptop {
-    --rx: -26deg;
-    --ry: -32deg;
-    --zoom: 0.9;
-    --tilt: 14deg;
-    --explode: 42px;
-    --fan-speed: 2s;
-
-    position: absolute;
-    left: 50%;
-    top: 60%;
-    width: 0;
-    height: 0;
-    transform-style: preserve-3d;
-    transform: scale3d(var(--zoom), var(--zoom), var(--zoom)) rotateX(var(--rx)) rotateY(var(--ry));
-}
-.laptop[data-exploded="false"] {
-    --explode: 14px;
-}
-
-/* flat plates */
-.layer {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 560px;
-    height: 380px;
-    margin: -190px 0 0 -280px;
-    transform-style: preserve-3d;
-    background: rgba(108, 200, 255, 0.05);
-    border: 1.5px solid var(--line);
-    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
-    pointer-events: none;
-}
-.layer-case {
-    transform: rotateX(90deg);
-}
-.layer-board {
-    transform: translate3d(0, calc(var(--explode) * -1), 0) rotateX(90deg);
-}
-.layer-deck {
-    transform: translate3d(0, calc(var(--explode) * -2), 0) rotateX(90deg);
-}
-.laptop[data-exploded="false"] .layer-deck {
-    opacity: 0.2;
-}
-
-.layer-label {
-    position: absolute;
-    right: 10px;
-    bottom: 6px;
-    font: 10px var(--font-mono);
-    letter-spacing: 0.15em;
-    color: var(--line);
-    opacity: 0.7;
-}
-
-
-/* decoration, not configurable */
-.hinge {
-    position: absolute;
-    left: 60px;
-    right: 60px;
-    top: 8px;
-    height: 12px;
-    border: 1px solid var(--line-dim);
-}
-
-.battery {
-    position: absolute;
-    left: 40px;
-    top: 280px;
-    width: 480px;
-    height: 70px;
-    display: grid;
-    place-items: center;
-    font: 11px var(--font-mono);
-    letter-spacing: 0.3em;
-    color: var(--ink-dim);
-    border: 1.5px solid var(--line-dim);
-    background: repeating-linear-gradient(90deg, var(--line-dim) 0 18px, transparent 18px 20px);
-}
-.fan {
-    position: absolute;
-    left: 400px;
-    top: 40px;
-    width: 120px;
-    height: 120px;
-    border: 1.5px solid var(--line-dim);
-    border-radius: 50%;
-    background: repeating-conic-gradient(var(--line-dim) 0 12deg, transparent 12deg 45deg);
-    transform: translateZ(2px);
-    animation: spin var(--fan-speed) linear infinite;
-}
-/* defining spin keyfame for the fan above */
-@keyframes spin {
-    to {
-        transform: translateZ(2px) rotate(360deg);
-    }
-}
-
-.keys {
-    position: absolute;
-    left: 30px;
-    top: 36px;
-    width: 500px;
-    height: 190px;
-    border: 1px solid var(--line-dim);
-    background: repeating-linear-gradient(90deg, transparent 0 31px, var(--line-dim) 31px 32px),
-        repeating-linear-gradient(0deg, transparent 0 31px, var(--line-dim) 31px 32px);
-}
-
-.trackpad {
-    position:absolute;
-    left: 210px;
-    top: 250px;
-    width: 140px;
-    height: 90px;
-    border: 1px solid var(--line-dim);
-    border-radius: 6px;
-}
-
-/* clickable parts */
-.part {
-    position: absolute;
-    display: grid;
-    place-content: center;
-    padding: 4px;
-    text-align:center;
-    font: 600 11px/1.15 var(--font-mono);
-    color: var(--ink);
-    background-color: rgba(108, 200, 255, .15);
-    border: 1.5px solid var(--line);
-    border-radius: 4px;
-    pointer-events: auto; /* just to be sure */
-
-    /* for z lift */
-    --lift: 6px;
-    transform: translateZ(var(--lift));
-    transition: width 0.4s, height 0.4s, transform 0.2s, border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
-}
-.part:hover, .part:focus-visible {
-    --lift: 14px;
-    background-color: rgba(108, 200, 255, .25);
-    border-color: white;
-}
-
-.part.has-warn {
-    border-color: var(--level-questionable);
-    background-color: rgba(255, 179, 71, 0.2); /* more orangish, for warning */
-}
-.part.has-bad {
-    border-color: var(--level-poor);
-    background-color: rgba(255, 107, 107, .2); /* etc */
-}
-/* we don't need ones for info */
-.part.is-selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(255, 209, 102, .35), 0 0 18px rgba(255, 209, 102, .5);
-}
-
-.part-tag {
+.scene canvas {
     display: block;
-    font-size: 13px;
-    letter-spacing: .1em;
+    cursor: grab;
+}
+.scene canvas:active {
+    cursor: grabbing;
+}
+
+.label {
+    margin-top: -22px;
+    padding: 2px 6px;
+    text-align: center;
+    white-space: nowrap;
+    font: 600 11px/1.25 var(--font-mono);
+    color: var(--ink);
+    background: rgba(31, 31, 31, 0.75);
+    border: 1px solid var(--line-dim);
+    border-radius: 3px;
+}
+.label b{
+    display: block;
+    font-size: 10px;
+    letter-spacing: .15em;
     color: var(--accent);
 }
-.part-name {
+.label span {
     display: block;
     font-weight: 400;
-    opacity: 0.9;
 }
-.part-meta {
-    display:block;
-    margin-top: 4px;
+.label i {
+    display: block;
+    font-style: normal;
     font-weight: 400;
     font-size: 10px;
     color: var(--ink-dim);
 }
-
-/* each part sized by --tier (js set) */
-/* css animaes change */
-.part[data-slot="cpu"] {
-    left: 40px;
-    top: 40px;
-    width: calc(70px + var(--tier, 1) * 8px);
-    height: calc(70px + var(--tier, 1) * 8px);
+.label i:empty {
+    display: none;
 }
 
-.part[data-slot="gpu"] {
-    left: 190px;
-    top: 40px;
-    width: calc(110px + var(--tier, 1) * 16px);
-    height: calc(80px + var(--tier, 1) * 10px);
-}
-
-.part[data-slot="ram"] {
-    left: 40px;
-    top: 190px;
-    width: 160px;
-    height: 62px;
-    gap: 4px;
-    grid-template-rows: repeat(2, 1fr);
-    place-content: stretch;
-}
-/* the two sticks of ram */
-.stick {
-    display: grid;
-    place-items: center;
-    font-size: 10px;
-    font-weight: 400;
-    border: 1px dashed var(--line-dim);
-}
-.stick.filled {
-    font-weight: 600;
-    border: 1px solid var(--level-excellent);
-    background: rgba(61, 220, 151, 0.2);
-}
-
-.part[data-slot="storage"] {
-    left: 230px;
-    top: 196px;
-    width: 190px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 0 8px;
-}
-/* parts of storage */
-.chips {
-    display: flex;
-    gap: 3px;
-}
-/* note: added element must be italic word to work */
-.chips i {
-    width: 12px;
-    height: 18px;
-    border: 1px solid var(--line);
-    background: rgba(108, 200, 255, .3);
-}
-
-/* the lid */
-.screen {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 560px;
-    height: 360px;
-    margin: -360px 0 0 -280px; /* bottom edge on hinge */
-    transform-origin: 50% 100%;
-    transform-style: preserve-3d;
-    transform: translate3d(0, calc(var(--explode) * -3), -190px) rotateX(var(--tilt));
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.screen-face {
-    position: absolute;
-    inset: 0;
-    backface-visibility: hidden; /* so you can't see the backside of the screen */
-    border: 2px solid var(--line);
-    background: rgba(108, 200, 255, .05);
-}
-.screen-back {
-    transform: rotateY(180deg);
-    display: grid;
-    place-items: center;
-    font: 700 28px var(--font-mono);
-    letter-spacing: 0.4em;
-    color: var(--line-dim);
-    background: rgba(108, 200, 255, .1);
-}
-.part-display {
-    inset: 10px;
-    --lift: 0px;
-    /* pixel grid. denser = high res */
-    background-image:
-        linear-gradient(var(--line-faint) 1px, transparent 1px),
-        linear-gradient(90deg, var(--line-faint) 1px, transparent 1px);
-    background-size: var(--px, 16px) var(--px, 16px);
-}
-.part-display:hover, .part-display:focus-visible, .part-display.is-selected {
-    --lift: 0px;
-}
-.part-display .part-tag {
-    font-size: 18px;
-}
-.part-display .part-name {
-    font-size: 15px;
-}
 
 /* small screens stuff */
-@media (max-width = 860px) {
+@media (max-width: 860px) {
     html, body {height: auto;}
     .app {
         display: flex;
@@ -692,14 +429,5 @@ select {
     .sidebar {
         overflow: visible;
         border-right: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .layer, .screen, .part {
-        transition: none;
-    }
-    .fan {
-        animation: none;
     }
 }
