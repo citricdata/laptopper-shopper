@@ -347,7 +347,7 @@ const ssdChips = Array.from({length: 4}, (_, i) =>
 const batteryLayout = {y0: 0, ...css(40, 280, 480, 70), h:.35};
 const battery = new THREE.Mesh(UNIT_BOX, blueprintMaterial(.1));
 battery.userData = {slot: null, layout: batteryLayout, lift: 0};
-battery.scale.set(batteryLayout.w, batteryLayout.h, batteryLayout,d);
+battery.scale.set(batteryLayout.w, batteryLayout.h, batteryLayout.d);
 battery.position.set(batteryLayout.x, 0, batteryLayout.z); // zero y
 addEdges(battery);
 scene.add(battery);
