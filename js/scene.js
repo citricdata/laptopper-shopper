@@ -294,7 +294,7 @@ for (let row = 0; row < KEY_ROWS; row++) {
         // save them
         dummy.updateMatrix();
         // save to a flat index inside instancedMesh
-        keys.setMatrixAt(row * KEY_COLS + col);
+        keys.setMatrixAt(row * KEY_COLS + col, dummy.matrix);
     }
 }
 // allows us to make changes in the future
