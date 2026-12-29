@@ -771,13 +771,23 @@ function animate(time) {
     labelRenderer.render(scene, camera);
 }  
 
-
-
 // keep everything in step with the size of the stage, resize
-// function resize()
+function resize() {
+    const width = sceneEl.clientWidth;
+    const height = sceneEl.clientHeight;
+    if (width === 0 || height === 0) return; // hidden/collapsed. nothing to size
 
+    renderer.setSize(width, height);
+    labelRenderer.setSize(width, height);
 
+    // get aspect ratio
+    camera.aspect = width/height;
 
+    // on narrow screens like phones, a normal fov would crop the sides of laptop. widen fov until it fits.
+    //https://threejs.org/docs/?q=perspectivecamera#PerspectiveCamera 
+    camera.fov = camera.aspect >= 1.2 ? 35 : clamp(35 * (1.2/camera.aspect), 35, 70);
+    camera.updateProjectionMatrix(); // req after changing aspect or fov
+}
 
 
 // wiring and starting, called once by ui.js
