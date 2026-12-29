@@ -370,7 +370,7 @@ const fan = new THREE.Group();
 
     const bladeMaterial = new THREE.MeshStandardMaterial({color: COLORS.body});
     for (let i = 0; i < 8; i++) {
-        const angle = (i/8) * Math.PI / 2; // make it evenly spaced around the circle...
+        const angle = (i/8) * Math.PI * 2; // make it evenly spaced around the circle...
         const blade = new THREE.Mesh(UNIT_BOX, bladeMaterial);
         blade.scale.set(1.1, .05, .4); // long, flat, thin
         // put the blade's center .7 units from the hub, in angle direction
