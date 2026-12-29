@@ -6,7 +6,6 @@ import {calculatePrice} from "./pricing.js";
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {CSS2DRenderer, CSS2DObject} from "three/addons/renderers/CSS2DRenderer.js";
-import { getConstNodeType } from "three/src/nodes/tsl/TSLCore.js";
 
 /* notes 
 everyhting is built once
