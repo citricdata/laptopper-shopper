@@ -592,7 +592,7 @@ const motion = {
     build: IDs of cpu, gpu, etc. in a {} list
     result = object from scoreBuild() with {score, label, findings}
 */
-function updateScene(build, result) {
+export function updateScene(build, result) {
     // turn IDs into full part objects
     const {cpu, gpu, ram, storage, display} = resolveBuild(build);
     const watts = estimateWatts(build); // from scoring.js
