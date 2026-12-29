@@ -94,6 +94,7 @@ const rules = [
     },
     {
         id: "storage-size",
+        involves: ["storage", "gpu"],
         evaluate({gpu, storage}) {
             if (gpu.tier >= 4 && storage.gb < 512) {
                 return { 
@@ -107,6 +108,7 @@ const rules = [
     },
     {
         id: "power-draw",
+        involves: ["cpu", "gpu", "display"],
         evaluate( {cpu, gpu, display}) {
             const watts = wattsOf({cpu, gpu, display});
             const base = `Estimated peak draw: about ${watts} W`;
