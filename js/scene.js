@@ -704,13 +704,74 @@ function handlePointerMove(event) {
 //RENDER LOOP TIME
 // animate before next screen repaint. 60fps possible?
 // everything changing over time is here
+// https://threejs.org/docs/?q=Vector3#Vector3
+
+const target = new THREE.Vector3(); // scratch object, reuse every frame
+const targetScale = new THREE.Vector3(); // making a new one every 1/60th of a sec would be wasting
+let lastTime = 0;
+
+function animate(time) {
+    requestAnimationFrame(animate); // schedules the function to run right before next repaint, sync updates with refresh rate
+
+    // time is a timestamp in milliseconds. dt = seconds since last frame
+    const dt = Math.min((time - lastTime) / 1000, .1); // .1 so if it's in the background, first frame back doesn't leap
+    lastTime = time;
+
+    // easing factor: each frame moves it fraction of remaining distance
+    // fast at first, slow as it arrives.
+    // use exp instead of fixed number, make speed independent of frame rate
+    const k = REDUCED_MOTION ? 1 : 1 - Math.exp(-dt * 10); // reduced motion means k = 1, just go to the target straight
+
+    // current += (target - current) * k
+    motion.explode += (motion.explodeTarget - motion.explode) * k;
+    motion.lid += (motion.lidTarget - motion.lid) * k;
+
+    // make layers rise with the explode gap `e` (see layer stack)
+    const e = motion.explode;
+    boardPlate.position.y = e;
+    deckGroup.position.y = e * 2;
+    lidPivot.position.y = e * 3;
+
+    // rotation uses radians. positive lid angle is leaning back (toward -z)
+    // in 3js right handed system, that is a negative rotation, so we have to reverse
+    lidPivot.rotation.x = -THREE.MathUtils.degToRad(motion.lid);
+
+    // every board part: ease position and size toward its layout
+    const boardTop = e + PLATE/2; // y of the top surface of the component plate
+    for (const mesh of boardParts) {
+        const {layout, lift} = mesh.userData;
+
+        // height of part's center. plate surace + any extra elevation used by ssd chps + half own height + hover/select lift
+        target.set(layout.x, boardTop + layout.y0 + layout.h / 2 + lift, layout.z);
+        // move mesh toward target by closing fraction k. use lerp
+        mesh.position.lerp(target, k);
+
+        targetScale.set(layout.w, layout.h, layout.d);
+        mesh.scale.lerp(targetScale, k);
+    }
+
+    // fan sits on the plate and spins
+    fan.position.y = boardTop + .15;
+    if (!REDUCED_MOTION) {
+        // 2pi radians per turn / seconds per turn = radians per second, times the frequency
+        fan.rotation.y += ((Math.PI * 2) / motion.fanSeconds) * dt;
+    }
+
+    // fade the deck as the layers come together
+    // fade: 1 when full exploded, .2 when assembled so the parts under still stay visible
+    const fade = .2 + .8 * clamp((e - ASSEMBLED) / (EXPLODED - ASSEMBLED), 0, 1);
+    for (const [material, base] of deckFades) material.opacity = base * fade;
+
+    controls.update(); // needed every frame for damping  and auto-rotate
+
+    // finally it's time to render!
+    // render 3d scene onto the canvas
+    renderer.render(scene, camera);
+    // position labels
+    labelRenderer.render(scene, camera);
+}  
 
 
-
-
-
-
-// function animate()
 
 // keep everything in step with the size of the stage, resize
 // function resize()
