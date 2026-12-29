@@ -19,7 +19,6 @@
     --level-questionable: orange;
     --level-poor: red;
     --level-info: cyan;
-    --panel-bg: white;
     --track: beige;
 
     --font-ui: system-ui, Roboto, sans-serif;
@@ -115,7 +114,7 @@ select {
 }
 
 .tagline {
-    margin-bottom: 0.25rem 0 0;
+    margin-bottom: 0 .25rem 0 0;
     color: var(--ink-dim);
     font-size: 0.9rem;
 }
@@ -338,7 +337,7 @@ select {
     grid-template-columns: auto auto;
     margin: 0;
     font: 0.7rem var(--font-mono);
-    background: (6, 26, 48, 0.8);
+    background: rgba(6, 26, 48, 0.8);
     border: 1px solid var(--line);
     pointer-events: none;
 }
@@ -415,7 +414,7 @@ select {
 
 
 /* small screens stuff */
-@media (max-width = 860px) {
+@media (max-width: 860px) {
     html, body {height: auto;}
     .app {
         display: flex;
