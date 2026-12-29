@@ -249,7 +249,7 @@ function addBoardPart(slot, layout) {
 
 // function to make plates, can't bleieve i forgot this earlier
 function makePlate(opacity, lineMaterial = LINES) {
-    const plate = new THREE.mesh(UNIT_BOX, blueprintMaterial(opacity));
+    const plate = new THREE.Mesh(UNIT_BOX, blueprintMaterial(opacity));
     plate.scale.set(W, PLATE, D);
     addEdges(plate, lineMaterial);
     return plate;
