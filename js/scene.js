@@ -165,7 +165,7 @@ function addEdges(mesh, material = LINES) {
 // see through cyan surface. 
 // https://threejs.org/docs/?q=meshb#MeshBasicMaterial
 function blueprintMaterial(opacity) {
-    return new THREE.MeshBasicMaterial({color: COLORS.line, transparent: true, depthWrite: false,});
+    return new THREE.MeshBasicMaterial({color: COLORS.line, transparent: true, opacity, depthWrite: false,});
     // ignores lights. good for plates and decorations
 }
 
