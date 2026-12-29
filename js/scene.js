@@ -100,7 +100,7 @@ const camera = new THREE.PerspectiveCamera(
     500
 );
 // set camera position
-camera.position.set(20, 15, 25); //up, left, in front
+camera.position.set(40, 15, 25); //up, left, in front
 
 // orbit controls: drag, wheel, right-drag to pan, pinch on touch
 // far better than what we had previously with css
