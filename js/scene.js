@@ -277,7 +277,7 @@ const cellD = keyArea.d/KEY_ROWS;
 const keys = new THREE.InstancedMesh(UNIT_BOX, keyMaterial, KEY_COLS * KEY_ROWS); // geometry | material | count
 // scratch object to build key matrix
 // https://threejs.org/docs/?q=object#Object3D
-const scratch = new THREE.Object3D();
+const dummy = new THREE.Object3D();
 // 2d array time! our draw call. we can move around dummy instead of just manually calculating matrixes
 for (let row = 0; row < KEY_ROWS; row++) {
     for (let col = 0; col < KEY_COLS; col++) {
