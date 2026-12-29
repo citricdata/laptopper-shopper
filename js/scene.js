@@ -19,7 +19,7 @@ y up, x right, z viewer
 
 /* constants */
 const sceneEl = document.getElementById("scene");
-const laptopEl = document.getElementById("laptop");
+const labelsBut = document.getElementById("toggle-labels");
 const explodeBut = document.getElementById("toggle-explode");
 const spinBut = document.getElementById("toggle-spin");
 const resetViewBut = document.getElementById("reset-view");
@@ -792,4 +792,52 @@ function resize() {
 
 // wiring and starting, called once by ui.js
 
-// export function initScene()
+export function initScene() {
+    const canvas = renderer.domElement;
+
+    // mouse: hover highlighting and click-to-select
+    canvas.addEventListener("pointerdown", handlePointerDown);
+    canvas.addEventListener("pointerup", handlePointerUp);
+    canvas.addEventListener("pointermove", handlePointerMove);
+    canvas.addEventListener("pointerleave", () => setHover(null));
+
+    // keyboard focus: when a dropdown in the sidebar gets focus, light up its part
+    // `event.target.dataset?.tpe` reads data-type attribute ui.js puts on <selec>
+    // elements without it are undefined, turns into nothing selected
+    document.addEventListener("focusin", (event) => setSelected(event.target.dataset?.type ?? null));
+    document.addEventListener("focusout", () => setSelected(null));
+
+    // everything in the toolbar. aria-pressed stores on/off state. also what css styles and readers announce
+    explodeBut.addEventListener("click", () => {
+        const exploded = explodeBut.getAttribute("aria-pressed") !== "true"; // flip
+        explodeBtn.setAttribute("aria-pressed", String(exploded));
+        motion.explodeTarget = exploded ? EXPLODED : ASSEMBLED; // set target, loop eases
+    });
+
+    spinBut.addEventListener("click", () => {
+        controls.autoRotate = !controls.autoRotate; // Orbit Controls does the spinning itself, no need to do anything
+        // 
+        spinBut.setAttribute("aria-pressed", String(controls.autoRotate));
+    });
+
+    labelsBut.addEventListener("click", () => {
+        const show = labelsBut.getAttribute("aria-pressed") !== "true"; // get the reverse
+        labelsBut.setAttribute("aria-pressed", String(show));
+        labelRenderer.domElement.hidden = !show; // either show or hide
+    });
+
+    resetViewBut.addEventListener("click", () => {
+        controls.reset(); // back to the saved view from the start
+    });
+
+    lidInput.addEventListener("input", () => {
+        motion.lidTarget = Number(lidInput.value); // input values are strings, convert
+    });
+
+    // size all now, again whenever stage changes size
+    resize();
+    // https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
+    new ResizeObserver(resize).observe(sceneEl);
+
+    requestAnimationFrame(animate); // start the loop
+}
