@@ -503,7 +503,7 @@ function applyState(name) {
     const slot = slots[name];
 
     let emissive = slot.baseEmissive; // from line 199: baseEmissive: name === "display" ? 0x0f4a7a : 0x06263f, // #0f4a7a, #06263f
-    if (slot.hover) emissive = hover_emissive;
+    if (slot.hover) emissive = COLORS.hover_emissive;
     if (slot.severity === "warn") emissive = COLORS.warn;
     if (slot.severity === "bad") emissive = COLORS.bad;
     if (slot.selected) emissive = COLORS.accent;
