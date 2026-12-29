@@ -809,7 +809,7 @@ export function initScene() {
     // everything in the toolbar. aria-pressed stores on/off state. also what css styles and readers announce
     explodeBut.addEventListener("click", () => {
         const exploded = explodeBut.getAttribute("aria-pressed") !== "true"; // flip
-        explodeBtn.setAttribute("aria-pressed", String(exploded));
+        explodeBut.setAttribute("aria-pressed", String(exploded));
         motion.explodeTarget = exploded ? EXPLODED : ASSEMBLED; // set target, loop eases
     });
 
