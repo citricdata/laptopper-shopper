@@ -18,4 +18,4 @@ Visualize a laptop and estimate prices & drawbacks before you charge your card.
 * Go to the website at citricdata.github.io/laptopper-shopper
 
 ## License
-This project is licensed under the MIT License. See LICENSE.md for additional details
+This project is licensed under the MIT License. See LICENSE.md for additional details.
